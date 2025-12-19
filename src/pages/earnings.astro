@@ -1,0 +1,206 @@
+---
+import Layout from '../layouts/Layout.astro';
+--- 
+
+<Layout>
+  <div class="earnings-container">
+    <h2>Your Earnings</h2>
+    <div class="earnings-summary">
+      <div class="summary-card">
+        <h4>Today's Earnings</h4>
+        <p id="today-earnings">£0.00</p>
+      </div>
+      <div class="summary-card">
+        <h4>This Week</h4>
+        <p id="week-earnings">£0.00</p>
+      </div>
+      <div class="summary-card">
+        <h4>Next Payout</h4>
+        <p>£1,250.00</p>
+        <span>On Oct 26, 2023</span>
+      </div>
+    </div>
+    <div class="chart-container">
+      <h3>Earnings Over Time</h3>
+      <div class="chart-placeholder">
+        <p>A chart showing earnings trends will be implemented here.</p>
+      </div>
+    </div>
+    <div class="payout-history">
+      <h3>Payout History</h3>
+      <ul id="payout-list"></ul>
+    </div>
+    <div class="trip-history">
+      <h3>Recent Trips</h3>
+      <ul id="trip-list"></ul>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  // --- Sample Data (In a real app, this would be fetched from a server) ---
+  const trips = [
+    { id: '12345', date: '2023-10-23', fare: 30.00, commission: 3.00 },
+    { id: '12344', date: '2023-10-23', fare: 18.00, commission: 1.80 },
+    { id: '12343', date: '2023-10-22', fare: 40.00, commission: 4.00 },
+    { id: '12342', date: '2023-10-21', fare: 22.50, commission: 2.25 },
+    { id: '12341', date: '2023-10-20', fare: 55.00, commission: 5.50 },
+    { id: '12340', date: '2023-10-19', fare: 12.00, commission: 1.20 },
+  ];
+
+  const payouts = [
+    { date: '2023-10-19', amount: 1150.75, status: 'Paid' },
+    { date: '2023-10-12', amount: 980.20, status: 'Paid' },
+    { date: '2023-10-05', amount: 1050.40, status: 'Paid' },
+  ];
+  // --- End Sample Data ---
+
+  const tripList = document.getElementById('trip-list');
+  const payoutList = document.getElementById('payout-list');
+  const todayEarningsEl = document.getElementById('today-earnings');
+  const weekEarningsEl = document.getElementById('week-earnings');
+
+  function renderTrips() {
+    tripList.innerHTML = '';
+    trips.forEach(trip => {
+      const earning = trip.fare - trip.commission;
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <div class="trip-details">
+            <strong>Trip #${trip.id}</strong> - ${new Date(trip.date).toLocaleDateString()}
+        </div>
+        <div class="trip-financials">
+            <span>Fare: £${trip.fare.toFixed(2)}</span>
+            <span>Commission: -£${trip.commission.toFixed(2)}</span>
+            <strong>Earning: £${earning.toFixed(2)}</strong>
+        </div>
+      `;
+      tripList.appendChild(li);
+    });
+  }
+
+  function renderPayouts() {
+    payoutList.innerHTML = '';
+    payouts.forEach(payout => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span>${new Date(payout.date).toLocaleDateString()}</span>
+        <span>£${payout.amount.toFixed(2)}</span>
+        <span class="status-paid">${payout.status}</span>
+      `;
+      payoutList.appendChild(li);
+    });
+  }
+
+  function calculateSummaries() {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const oneDay = 24 * 60 * 60 * 1000;
+    const startOfWeek = today - (now.getDay() * oneDay);
+
+    let todayEarnings = 0;
+    let weekEarnings = 0;
+
+    trips.forEach(trip => {
+        const tripDate = new Date(trip.date).getTime();
+        const earning = trip.fare - trip.commission;
+
+        if (tripDate >= today) {
+            todayEarnings += earning;
+        }
+        if (tripDate >= startOfWeek) {
+            weekEarnings += earning;
+        }
+    });
+
+    todayEarningsEl.textContent = `£${todayEarnings.toFixed(2)}`;
+    weekEarningsEl.textContent = `£${weekEarnings.toFixed(2)}`;
+  }
+
+  // Initial render on page load
+  renderTrips();
+  renderPayouts();
+  calculateSummaries();
+
+</script>
+
+<style>
+  .earnings-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+  }
+  .earnings-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .summary-card {
+    background-color: var(--primary-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .summary-card h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--light-gray);
+  }
+  .summary-card p {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--text-color);
+  }
+  .summary-card span {
+    color: var(--light-gray);
+  }
+  .chart-container {
+    margin-bottom: 2rem;
+  }
+  .chart-placeholder {
+    height: 300px;
+    background-color: var(--dark-gray);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+    color: var(--light-gray);
+  }
+  .trip-history ul, .payout-history ul {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 2rem;
+  }
+  .trip-history li, .payout-history li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid var(--dark-gray);
+    background-color: var(--primary-color);
+    border-radius: 5px;
+    margin-bottom: 10px;
+  }
+  .trip-history li:last-child, .payout-history li:last-child {
+    border-bottom: none;
+  }
+  .status-paid { color: #2ecc71; }
+  .trip-details strong {
+    color: var(--text-color);
+  }
+  .trip-financials {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+  }
+  .trip-financials span {
+      color: var(--light-gray);
+  }
+  .trip-financials strong {
+      color: var(--accent-color);
+      font-size: 1.1rem;
+  }
+</style>

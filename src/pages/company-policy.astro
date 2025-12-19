@@ -1,0 +1,62 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <div class="policy-container">
+    <h2>Company Policy</h2>
+    <div class="policy-section">
+      <h3>Code of Conduct</h3>
+      <p>All users, including passengers and drivers, are expected to maintain a high standard of conduct. This includes treating others with respect, ensuring safety at all times, and adhering to all local laws and regulations. Any violation of our code of conduct may result in immediate and permanent account deletion.</p>
+      <p><strong>Warning:</strong> If you violate our company policies, your account will be permanently deleted without appeal.</p>
+    </div>
+    <div class="policy-section">
+      <h3>Zero-Tolerance Policy</h3>
+      <p>We have a zero-tolerance policy for any form of discrimination, harassment, or violence. This includes, but is not limited to, discrimination based on race, gender, religion, or sexual orientation. Any user found to be in violation of this policy will have their account permanently terminated.</p>
+    </div>
+    <div class="policy-section">
+      <h3>Data Protection</h3>
+      <p>We are committed to protecting your personal data. We collect and process data in accordance with GDPR and other applicable privacy regulations. Your data is used to provide and improve our services, process payments, and ensure the safety of our users. We do not sell your personal data to third parties.</p>
+    </div>
+    <div class="policy-section">
+      <h3>Security</h3>
+      <p>We take the security of your data seriously. We use industry-standard encryption to protect your data in transit and at rest. All user accounts are protected by secure authentication mechanisms. We regularly review and update our security practices to protect against unauthorized access, disclosure, or alteration of your information.</p>
+    </div>
+    <div class="policy-section">
+      <h3>Ride Cancellation Fee</h3>
+      <p>A 10% cancellation fee is charged if a passenger cancels a ride after a driver has been assigned. This fee compensates the driver for their time and travel.</p>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .policy-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+  }
+
+  .policy-section {
+    margin-bottom: 2rem;
+  }
+
+  h2 {
+    color: var(--accent-color);
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  h3 {
+    color: var(--text-color);
+    border-bottom: 2px solid var(--accent-color);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    line-height: 1.6;
+    color: var(--light-gray);
+  }
+</style>

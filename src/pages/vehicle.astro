@@ -1,0 +1,140 @@
+---
+import Layout from '../layouts/Layout.astro';
+--- 
+
+<Layout>
+  <div class="vehicle-container">
+    <h2>Manage Your Vehicle</h2>
+    <form>
+      <div class="form-group">
+        <label for="make">Make</label>
+        <input type="text" id="make" value="Toyota" />
+      </div>
+      <div class="form-group">
+        <label for="model">Model</label>
+        <input type="text" id="model" value="Camry" />
+      </div>
+      <div class="form-group">
+        <label for="year">Year</label>
+        <input type="text" id="year" value="2023" />
+      </div>
+      <div class="form-group">
+        <label for="license-plate">License Plate</label>
+        <input type="text" id="license-plate" value="R1DENOW" />
+      </div>
+
+      <div class="form-group">
+        <label for="passenger-capacity">Passenger Capacity</label>
+        <select id="passenger-capacity" name="passenger-capacity">
+          <option value="4" selected>Standard (4 passengers)</option>
+          <option value="6">6 passengers</option>
+          <option value="8">8 passengers</option>
+          <option value="4-wheelchair">4 passengers Wheelchair</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="luggage-capacity">Luggage Capacity</label>
+        <select id="luggage-capacity" name="luggage-capacity">
+          <option value="2-3">2 to 3 suitecase</option>
+          <option value="4-5">4 to 5 suitecase</option>
+          <option value="6-8">6 to 8 suitecase</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="registration">Registration</label>
+        <input type="text" id="registration" />
+      </div>
+
+      <div class="form-group">
+        <label for="taxi-insurance">Taxi Insurance</label>
+        <input type="file" id="taxi-insurance" />
+      </div>
+      <div class="form-group">
+        <label for="taxi-insurance-valid-from">Valid From</label>
+        <input type="date" id="taxi-insurance-valid-from" />
+      </div>
+      <div class="form-group">
+        <label for="taxi-insurance-expire-date">Expire Date</label>
+        <input type="date" id="taxi-insurance-expire-date" />
+      </div>
+
+      <div class="form-group">
+        <label for="vehicle-license">Vehicle License</label>
+        <input type="file" id="vehicle-license" />
+      </div>
+      <div class="form-group">
+        <label for="vehicle-license-valid-from">Valid From</label>
+        <input type="date" id="vehicle-license-valid-from" />
+      </div>
+      <div class="form-group">
+        <label for="vehicle-license-expire-date">Expire Date</label>
+        <input type="date" id="vehicle-license-expire-date" />
+      </div>
+
+      <button type="submit" class="btn">Save Changes</button>
+    </form>
+    <div class="documents-status">
+      <h3>Document Status</h3>
+      <ul>
+        <li>
+          <span>Insurance</span>
+          <span class="status-valid">Valid</span>
+        </li>
+        <li>
+          <span>Vehicle Inspection</span>
+          <span class="status-warning">Expires Soon</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .vehicle-container {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+  label {
+    margin-bottom: 0.5rem;
+    color: var(--light-gray);
+  }
+  input, select {
+    padding: 0.8rem;
+    border-radius: 5px;
+    border: 1px solid var(--dark-gray);
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    font-size: 1rem;
+  }
+  .btn {
+    align-self: flex-start;
+    background-color: var(--primary-color);
+  }
+  .documents-status ul {
+    list-style: none;
+    padding: 0;
+  }
+  .documents-status li {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem;
+    border-bottom: 1px solid var(--dark-gray);
+  }
+  .status-valid { color: #2ecc71; }
+  .status-warning { color: #f39c12; }
+</style>

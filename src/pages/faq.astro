@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <div class="faq-container">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>How do I request a ride?</h3>
+      <p>To request a ride, simply open the app, enter your destination, and confirm your pickup location. We'll match you with a nearby driver.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How is the fare calculated?</h3>
+      <p>Fares are calculated based on the distance of the trip and the current demand. You'll see an estimated fare before you confirm your ride.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Can I schedule a ride in advance?</h3>
+      <p>Yes, you can schedule a ride up to 30 days in advance. Simply select the "Schedule" option when booking your ride.</p>
+    </div>
+    <div class="faq-item">
+        <h3>What is your cancellation policy?</h3>
+        <p>You can cancel a ride for free up to 5 minutes after your driver has been assigned. After that, a small cancellation fee may apply.</p>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .faq-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+  }
+  .faq-item {
+    margin-bottom: 2rem;
+  }
+  .faq-item h3 {
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+  }
+</style>

@@ -1,0 +1,181 @@
+<header>
+  <nav>
+    <input type="checkbox" id="menu-control" class="menu-control" />
+
+    <a href="/" class="logo">
+      <div>
+        <h1>Ride Now</h1>
+        <p>Your Ride, Your Way</p>
+      </div>
+    </a>
+
+    <div class="nav-controls">
+        <a href="/profile" class="profile-icon" data-role="passenger">
+            <i class="fas fa-user"></i>
+        </a>
+        <a href="/driver-profile" class="profile-icon" data-role="driver">
+            <i class="fas fa-car"></i>
+        </a>
+        <a href="/admin" class="profile-icon" data-role="admin">
+            <i class="fas fa-user-shield"></i>
+        </a>
+        <label for="menu-control" class="menu-toggle">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </label>
+    </div>
+
+    <ul class="nav-links">
+      <!-- Guest Links -->
+      <li data-guest-link><a href="/">Ride</a></li>
+      <li data-auth-link data-role="driver"><a href="/drive">Drive</a></li>
+      <li><a href="/company-policy">Policy</a></li>
+      <li><a href="/faq">FAQ</a></li>
+      <li data-guest-link><a href="/signin">Sign In</a></li>
+      <li data-guest-link><a href="/signup" class="btn">Sign Up</a></li>
+
+      <!-- Authenticated User Links -->
+      <li data-auth-link data-role="passenger"><a href="/profile">Passenger Profile</a></li>
+      <li data-auth-link data-role="driver"><a href="/driver-profile">Driver Profile</a></li>
+      <li data-auth-link data-role="admin"><a href="/admin">Admin</a></li>
+      <li data-auth-link><a href="#" id="sign-out-btn" class="btn">Sign Out</a></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  // This script runs once on page load to set the correct navigation state.
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = JSON.parse(localStorage.getItem('user'));
+    const header = document.querySelector('header');
+
+    if (user && user.role) {
+      header.classList.add('is-authenticated');
+      header.setAttribute('data-user-role', user.role);
+    } else {
+      header.classList.remove('is-authenticated');
+      header.removeAttribute('data-user-role');
+    }
+
+    // Attach event listeners for dynamic actions (sign-out, menu close)
+    const menuControl = document.getElementById('menu-control');
+    const navLinksContainer = document.querySelector('.nav-links');
+
+    navLinksContainer.addEventListener('click', (event) => {
+      // Handle sign-out
+      if (event.target.id === 'sign-out-btn') {
+        event.preventDefault();
+        localStorage.removeItem('user');
+        window.location.href = '/signin';
+      }
+      // Close the menu when any link is clicked
+      else if (event.target.tagName === 'A') {
+        menuControl.checked = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  /* Base styles */
+  header {
+    background-color: var(--secondary-color);
+    padding: 20px;
+    border-bottom: 1px solid var(--dark-gray);
+    position: relative;
+    z-index: 1000;
+  }
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .menu-control { display: none; }
+  .logo { text-decoration: none; z-index: 1002; }
+  .logo h1 { margin: 0; font-size: 24px; color: var(--text-color); }
+  .logo p { margin: 0; font-size: 14px; color: var(--light-gray); font-style: italic; }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 1002;
+  }
+
+  .profile-icon {
+      display: none; /* Hidden by default */
+      color: var(--text-color);
+      font-size: 1.5rem;
+      text-decoration: none;
+      transition: color 0.3s ease;
+  }
+  .profile-icon:hover { color: var(--primary-color); }
+
+  /* Desktop Nav Links */
+  .nav-links {
+    list-style: none; margin: 0; padding: 0; display: flex;
+  }
+  .nav-links li { margin: 0 0 0 20px; }
+  .nav-links a { color: var(--text-color); text-decoration: none; font-size: 1rem; }
+  .nav-links a:hover { color: var(--primary-color); }
+  .nav-links .btn { background-color: var(--primary-color); color: white; padding: 10px 20px; border-radius: 5px; }
+  .menu-toggle { display: none; }
+
+  /* --- Link Visibility Logic --- */
+  [data-auth-link] { display: none; }
+  .is-authenticated [data-guest-link] { display: none; }
+  
+  /* Show the correct auth link based on user role */
+  .is-authenticated[data-user-role="passenger"] [data-auth-link][data-role="passenger"],
+  .is-authenticated[data-user-role="driver"] [data-auth-link][data-role="driver"],
+  .is-authenticated[data-user-role="admin"] [data-auth-link][data-role="admin"] {
+    display: list-item;
+  }
+  
+  /* Always show sign out button for authenticated users */
+  .is-authenticated [data-auth-link]:not([data-role]) {
+      display: list-item;
+  }
+
+  /* --- Mobile Menu Styles --- */
+  @media (max-width: 768px) {
+    .menu-toggle {
+      display: flex;
+      cursor: pointer;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bar {
+      width: 25px; height: 3px; background-color: var(--text-color); transition: all 0.3s ease-in-out;
+    }
+
+    /* Show correct profile icon on mobile */
+    .is-authenticated[data-user-role="passenger"] .profile-icon[data-role="passenger"],
+    .is-authenticated[data-user-role="driver"] .profile-icon[data-role="driver"],
+    .is-authenticated[data-user-role="admin"] .profile-icon[data-role="admin"] {
+        display: block;
+    }
+
+    /* Hide desktop nav and show mobile nav container */
+    .nav-links {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(23, 23, 33, 0.95);
+      flex-direction: column; justify-content: center; align-items: center;
+      z-index: 1001;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .menu-control:checked ~ .nav-links {
+      opacity: 1; visibility: visible; pointer-events: auto;
+    }
+    .nav-links li { margin: 20px 0; }
+    .nav-links a { color: white; font-size: 2rem; font-weight: bold; }
+
+    /* Hamburger animation */
+    .menu-control:checked ~ .menu-toggle .bar { background-color: white; }
+    .menu-control:checked ~ .menu-toggle .bar:nth-child(1) { transform: rotate(-45deg) translate(-5px, 6px); }
+    .menu-control:checked ~ .menu-toggle .bar:nth-child(2) { opacity: 0; }
+    .menu-control:checked ~ .menu-toggle .bar:nth-child(3) { transform: rotate(45deg) translate(-5px, -6px); }
+  }
+</style>

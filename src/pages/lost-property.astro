@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+--- 
+
+<Layout>
+  <div class="container">
+    <h2>Lost Property</h2>
+    <form>
+      <div class="form-group">
+        <label for="ride">Select a ride:</label>
+        <select id="ride" name="ride">
+          <option value="1">2024-07-28 - 123 Main St to 456 Oak Ave</option>
+          <option value="2">2024-07-27 - 789 Pine Ln to 101 Maple Dr</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="item">Lost Item:</label>
+        <input type="text" id="item" name="item" placeholder="e.g., phone, wallet, keys">
+      </div>
+      <div class="form-group">
+        <label for="description">Description:</label>
+        <textarea id="description" name="description" rows="4" placeholder="Provide details about the lost item"></textarea>
+      </div>
+      <button type="submit" class="btn">Submit Report</button>
+    </form>
+  </div>
+</Layout>
+
+<style>
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  h2 {
+    color: var(--accent-color);
+    margin-bottom: 20px;
+  }
+  .form-group {
+    margin-bottom: 15px;
+  }
+  label {
+    display: block;
+    color: var(--text-color);
+    margin-bottom: 5px;
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid var(--accent-color);
+    background-color: var(--primary-color);
+    color: var(--text-color);
+  }
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: var(--accent-color);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  .btn:hover {
+    background-color: #e94560;
+  }
+</style>

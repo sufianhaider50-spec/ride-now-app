@@ -1,22 +1,79 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import Header from '../components/Header.astro';
+const googleMapsApiKey = import.meta.env.PUBLIC_GOOGLE_MAPS_API_KEY;
+--- 
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ride Now</title>
+  <link rel="stylesheet" href="/src/styles/global.css">
+  <link rel="stylesheet" href="/src/styles/banner.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  
+  <script src={`https://maps.googleapis.com/maps/api/js?key=${googleMapsApiKey}&libraries=places&callback=initMap`} async defer></script>
+  <script is:inline>
+    function initMap() {
+      document.dispatchEvent(new CustomEvent('google-maps-ready'));
+    }
+  </script>
+</head>
+<body>
+  <Header />
+  <main class="container">
+    <slot />
+  </main>
+  <div class="bottom-banner">
+    <p>Become a Driver <a href="/signup" class="join-now">join Ride Now</a> and keep 90% of what you earn, Plus Tips.</p>
+  </div>
+
+  <script>
+    const getUser = () => {
+      try {
+        const user = localStorage.getItem('user');
+        return user ? JSON.parse(user) : null;
+      } catch (e) {
+        console.error("Failed to parse user from localStorage", e);
+        localStorage.removeItem('user');
+        return null;
+      }
+    };
+
+    const user = getUser();
+    const currentPath = window.location.pathname;
+
+    const passengerPaths = ['/profile', '/ride-history', '/lost-property', '/complaint'];
+    const driverPaths = ['/driver-profile', '/drive', '/earnings', '/vehicle', '/performance'];
+    const adminPaths = ['/admin'];
+    const authPaths = ['/signin', '/signup', '/forgot-password'];
+
+    if (!user) {
+      if (!authPaths.includes(currentPath) && currentPath !== '/') {
+        window.location.href = '/signin';
+      }
+    } else {
+      const role = user.role;
+
+      if (authPaths.includes(currentPath)) {
+        if (role === 'passenger') window.location.href = '/profile';
+        else if (role === 'driver') window.location.href = '/driver-profile';
+        else if (role === 'admin') window.location.href = '/admin';
+      }
+      
+      if (role === 'passenger' && (driverPaths.includes(currentPath) || adminPaths.includes(currentPath))) {
+        window.location.href = '/profile';
+      }
+      
+      if (role === 'driver' && (passengerPaths.includes(currentPath) || adminPaths.includes(currentPath))) {
+        window.location.href = '/driver-profile';
+      }
+      
+      if (role === 'admin' && (passengerPaths.includes(currentPath) || driverPaths.includes(currentPath))) {
+        window.location.href = '/admin';
+      }
+    }
+  </script>
+</body>
+</html>

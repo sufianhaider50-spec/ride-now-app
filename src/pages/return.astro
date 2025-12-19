@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+--- 
+
+<Layout>
+  <div class="container">
+    <h2>Stripe Onboarding Complete!</h2>
+    <p>Your account has been successfully linked. You will be redirected shortly.</p>
+  </div>
+</Layout>
+
+<script>
+  setTimeout(() => {
+    // In a real application, you would check the user's role and redirect accordingly
+    window.location.href = '/'; 
+  }, 3000);
+</script>

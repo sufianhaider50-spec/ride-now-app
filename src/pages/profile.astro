@@ -1,0 +1,333 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Chat from '../components/Chat.astro';
+
+const STRIPE_PUBLISHABLE_KEY = 'pk_test_YOUR_PUBLISHABLE_KEY';
+--- 
+
+<Layout>
+  <div class="profile-container">
+    <div class="profile-header">
+      <img src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="Passenger Profile" class="profile-img">
+      <h2>Welcome, Passenger!</h2>
+    </div>
+    <div class="profile-details">
+      <h3>Your Information</h3>
+      <p><strong>Name:</strong> John Doe</p>
+      <p><strong>Email:</strong> john.doe@example.com</p>
+      <p><strong>Phone:</strong> 555-1234</p>
+    </div>
+
+    <div class="payment-methods">
+      <h3>Payment Methods</h3>
+      <div class="payment-card">
+        <h4>Add a New Bank Card</h4>
+        <form id="payment-form" class="payment-form">
+          <div id="card-element" class="form-input"></div>
+          <div id="card-errors" role="alert"></div>
+          <button type="submit" class="btn">Add Card</button>
+        </form>
+      </div>
+
+      <div class="payment-card">
+        <h4>Your Linked Accounts</h4>
+        <div class="linked-account">
+          <p><strong>Visa ending in 1234</strong></p>
+          <button class="delete-btn">Delete</button>
+        </div>
+        <div class="linked-account">
+          <p><strong>Mastercard ending in 5678</strong></p>
+          <button class="delete-btn">Delete</button>
+        </div>
+      </div>
+
+      <div class="payment-card">
+        <h4>Other Payment Options</h4>
+        <div class="other-options">
+          <button id="add-paypal" class="btn">Add PayPal</button>
+          <button id="add-google-pay" class="btn">Add Google Pay</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      <div class="action-card">
+        <h3>My Trips</h3>
+        <p>View your upcoming, active, and past trips.</p>
+        <a href="/my-trips" class="btn">View My Trips</a>
+      </div>
+      <div class="action-card">
+        <h3>Lost Property</h3>
+        <p>Report a lost item from one of your rides.</p>
+        <a href="/lost-property" class="btn">Report Lost Item</a>
+      </div>
+      <div class="action-card">
+        <h3>Complaints</h3>
+        <p>File a complaint about a driver or a trip.</p>
+        <a href="/complaint" class="btn">File a Complaint</a>
+      </div>
+    </div>
+
+    <div class="faq-section">
+      <h3>Frequently Asked Questions</h3>
+      <div class="faq-item">
+        <h4>How do I request a ride?</h4>
+        <p>To request a ride, go to the home page, enter your destination, and confirm your pickup location. The app will then find a nearby driver for you.</p>
+      </div>
+      <div class="faq-item">
+        <h4>How is the fare calculated?</h4>
+        <p>Fares are calculated based on the distance of the trip and the current demand. You will see an estimated fare before you confirm your ride.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Can I cancel a ride?</h4>
+        <p>Yes, you can cancel a ride. However, a cancellation fee may apply if you cancel after a driver has already been assigned and is on their way.</p>
+      </div>
+      <div class="faq-item">
+        <h4>What happens if I lose an item?</h4>
+        <p>If you've lost an item, please use the "Lost Property" button on this page to report it. We will do our best to help you recover your item.</p>
+      </div>
+    </div>
+
+    <div class="footer-message">
+      <p>All equiry and complaints company will Reply with in 48 hours</p>
+    </div>
+  </div>
+  <Chat />
+</Layout>
+
+<script is:inline src="https://js.stripe.com/v3/"></script>
+<script define:vars={{ stripePublishableKey: STRIPE_PUBLISHABLE_KEY }}>
+  const stripe = Stripe(stripePublishableKey);
+  const elements = stripe.elements();
+
+  const style = {
+      base: {
+          color: '#CFD8DC',
+          fontFamily: 'inherit',
+          fontSmoothing: 'antialiased',
+          fontSize: '16px',
+          '::placeholder': {
+              color: '#90A4AE'
+          }
+      },
+      invalid: {
+          color: '#FF5252',
+          iconColor: '#FF5252'
+      }
+  };
+
+  const card = elements.create('card', { style: style });
+  card.mount('#card-element');
+
+  card.on('change', function(event) {
+    const displayError = document.getElementById('card-errors');
+    if (event.error) {
+      displayError.textContent = event.error.message;
+    } else {
+      displayError.textContent = '';
+    }
+  });
+
+  const form = document.getElementById('payment-form');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    // We'll create the payment method and handle the server-side logic in a later step
+    const { paymentMethod, error } = await stripe.createPaymentMethod({
+      type: 'card',
+      card: card,
+    });
+
+    if (error) {
+      console.error(error);
+      const errorElement = document.getElementById('card-errors');
+      errorElement.textContent = error.message;
+    } else {
+      console.log('PaymentMethod created:', paymentMethod);
+      alert('Card added successfully!');
+      // Here you would send the paymentMethod.id to your server
+    }
+  });
+
+  document.getElementById('add-paypal').addEventListener('click', () => {
+    alert('Redirecting to PayPal...');
+  });
+
+  document.getElementById('add-google-pay').addEventListener('click', () => {
+    alert('Redirecting to Google Pay...');
+  });
+</script>
+
+<style>
+  .profile-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+  }
+
+  .profile-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .profile-img {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 3px solid var(--accent-color);
+  }
+
+  h2 {
+    color: var(--text-color);
+    margin-top: 10px;
+  }
+
+  .profile-details, .payment-methods {
+    margin-bottom: 20px;
+  }
+
+  h3 {
+    color: var(--accent-color);
+    border-bottom: 2px solid var(--accent-color);
+    padding-bottom: 5px;
+  }
+
+  p {
+    color: var(--text-color);
+  }
+
+  .payment-card {
+    background-color: var(--primary-color);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+  }
+
+  .payment-card h4 {
+    color: var(--accent-color);
+    margin-bottom: 15px;
+  }
+
+  .payment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .form-input {
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid var(--light-gray);
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+  }
+  
+  #card-errors {
+      color: #FF5252;
+      margin-top: 10px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .linked-account {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: var(--secondary-color);
+    border-radius: 5px;
+    margin-bottom: 10px;
+  }
+
+  .delete-btn {
+    background-color: #ff4d4d;
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  .delete-btn:hover {
+    background-color: #e60000;
+  }
+
+  .other-options {
+    display: flex;
+    gap: 10px;
+  }
+
+  .profile-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .action-card {
+    background-color: var(--primary-color);
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .action-card h3 {
+    color: var(--accent-color);
+    margin-bottom: 10px;
+  }
+
+  .action-card p {
+    color: var(--text-color);
+    margin-bottom: 20px;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: var(--accent-color);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+  }
+
+  .btn:hover {
+    background-color: #e94560;
+  }
+
+  .footer-message {
+    text-align: center;
+    margin-top: 30px;
+    color: var(--light-gray);
+  }
+
+  .faq-section {
+    margin-top: 30px;
+    background-color: var(--primary-color);
+    padding: 20px;
+    border-radius: 10px;
+  }
+
+  .faq-section h3 {
+    color: var(--accent-color);
+    margin-bottom: 20px;
+  }
+
+  .faq-item {
+    margin-bottom: 15px;
+  }
+
+  .faq-item h4 {
+    color: var(--text-color);
+    margin-bottom: 5px;
+  }
+
+  .faq-item p {
+    color: var(--light-gray);
+  }
+</style>

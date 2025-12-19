@@ -1,0 +1,147 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const earnings = [
+  {
+    tripId: '#12345',
+    date: '2024-03-15',
+    amount: 25.50,
+    status: 'Paid'
+  },
+  {
+    tripId: '#12346',
+    date: '2024-03-16',
+    amount: 18.75,
+    status: 'Paid'
+  },
+  {
+    tripId: '#12347',
+    date: '2024-03-17',
+    amount: 32.00,
+    status: 'Pending'
+  }
+];
+
+const totalEarnings = earnings.reduce((total, earning) => total + earning.amount, 0).toFixed(2);
+---
+
+<Layout>
+  <div class="earnings-page">
+    <h2>Your Earnings</h2>
+
+    <div class="payout-details">
+      <h3>Payouts</h3>
+      <div class.payment-card">
+        <h4>Connect Your Bank Account</h4>
+        <p>We use Stripe to securely handle payouts. Click the button below to connect your bank account.</p>
+        <button id="connect-stripe-btn" class="btn">Connect with Stripe</button>
+      </div>
+      <div class="payment-card">
+        <h4>Linked Bank Account</h4>
+        <div id="stripe-account-status">
+          <!-- Stripe account status will be displayed here -->
+          <p>No account linked. Please connect an account to receive payouts.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="earnings-summary">
+      <h3>Earnings Summary</h3>
+      <p>Total Earnings: <strong>${totalEarnings}</strong></p>
+    </div>
+
+    <div class="earnings-history">
+      <h3>Trip History</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Trip ID</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {earnings.map(earning => (
+            <tr>
+              <td>{earning.tripId}</td>
+              <td>{earning.date}</td>
+              <td>${earning.amount.toFixed(2)}</td>
+              <td>{earning.status}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .earnings-page {
+    padding: 2rem;
+  }
+  .payout-details, .earnings-summary, .earnings-history {
+    margin-top: 2rem;
+  }
+  .payment-card {
+    background-color: var(--secondary-color);
+    padding: 2rem;
+    border-radius: 10px;
+    border: 1px solid var(--dark-gray);
+    margin-bottom: 1rem;
+  }
+  .payment-card h3, .payment-card h4 {
+    color: var(--accent-color);
+    margin-bottom: 1rem;
+  }
+  .payment-card p {
+    color: var(--light-gray);
+    margin-bottom: 2rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+  }
+  th, td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--dark-gray);
+  }
+  th {
+    color: var(--accent-color);
+  }
+</style>
+
+<script>
+    const connectBtn = document.getElementById('connect-stripe-btn');
+    connectBtn.addEventListener('click', async () => {
+        // IMPORTANT: In a real application, you would first create a Stripe account for the driver
+        // on your backend and get the account ID. For this example, we'll use a placeholder.
+        // You would typically associate this account ID with the driver in your database.
+        const accountId = 'acct_PLACEHOLDER'; // Replace with the actual account ID from your backend.
+
+        try {
+            const response = await fetch('/api/create-stripe-account-link', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    account_id: accountId,
+                    origin: window.location.origin
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to create Stripe account link.');
+            }
+
+            const { url } = await response.json();
+            window.location.href = url;
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Could not connect to Stripe. Please try again later.');
+        }
+    });
+</script>

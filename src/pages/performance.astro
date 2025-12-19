@@ -1,0 +1,95 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+  <div class="performance-container">
+    <h2>Your Performance</h2>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <h4>Driver Rating</h4>
+        <p>4.9 <i class="fas fa-star"></i></p>
+      </div>
+      <div class="metric-card">
+        <h4>Acceptance Rate</h4>
+        <p>95%</p>
+      </div>
+      <div class="metric-card">
+        <h4>Rides Completed</h4>
+        <p>215</p>
+      </div>
+      <div class="metric-card">
+        <h4>Cancellation Rate</h4>
+        <p>2%</p>
+      </div>
+    </div>
+    <div class="feedback-section">
+      <h3>Recent Feedback</h3>
+      <ul>
+        <li>
+          <p>"Great driver, very friendly and a smooth ride!"</p>
+          <span>- Passenger, 5 <i class="fas fa-star"></i></span>
+        </li>
+        <li>
+          <p>"The car was very clean and smelled nice."</p>
+          <span>- Passenger, 5 <i class="fas fa-star"></i></span>
+        </li>
+        <li>
+          <p>"Took a slightly longer route than necessary."</p>
+          <span>- Passenger, 4 <i class="fas fa-star"></i></span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .performance-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .metric-card {
+    background-color: var(--primary-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .metric-card h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--light-gray);
+  }
+  .metric-card p {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--text-color);
+  }
+  .metric-card i { font-size: 1.5rem; color: #f39c12; }
+  .feedback-section ul {
+    list-style: none;
+    padding: 0;
+  }
+  .feedback-section li {
+    background-color: var(--primary-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    border-left: 5px solid var(--accent-color);
+  }
+  .feedback-section p {
+    font-style: italic;
+    margin: 0 0 0.5rem 0;
+  }
+  .feedback-section span {
+    font-weight: bold;
+  }
+</style>

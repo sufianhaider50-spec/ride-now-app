@@ -1,0 +1,208 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Chat from '../components/Chat.astro';
+---
+
+<Layout>
+  <div id="driver-container" class="driver-container">
+    <div class="status-controls">
+      <button id="status-btn" class="btn">Go Online</button>
+      <button id="chat-toggle-btn" class="btn btn-secondary">Chat with Admin</button>
+    </div>
+    <div id="requests" class="requests-container"></div>
+    <div id="ride-actions" class="ride-actions">
+      <button id="complete-ride-btn" class="btn btn-action">Complete Ride</button>
+      <button class="btn btn-action">Ride No Show</button>
+      <button class="btn btn-action">Ride Cancelled</button>
+    </div>
+    <div class="driver-stats">
+        <div class="stat-card">
+            <h4>Driver Earnings</h4>
+            <p>£1,250.00</p>
+        </div>
+        <div class="stat-card">
+            <h4>Company Commission</h4>
+            <p>£250.00</p>
+        </div>
+        <div class="stat-card">
+            <h4>Total Rides</h4>
+            <p>125</p>
+        </div>
+        <div class="stat-card">
+            <h4>Driver Tips</h4>
+            <p>£150.00</p>
+        </div>
+    </div>
+    <div id="chat-wrapper" style="display: none;">
+        <Chat />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .driver-container {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .status-controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 20px;
+  }
+
+  #status-btn, #chat-toggle-btn {
+    flex: 1;
+    padding: 15px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    border: none;
+  }
+
+  #status-btn {
+    background-color: #2ecc71;
+    color: var(--text-color);
+  }
+
+  .btn-secondary {
+      background-color: var(--dark-gray);
+      color: var(--text-color);
+  }
+
+  #status-btn.online {
+    background-color: #e74c3c;
+  }
+
+  .requests-container {
+    margin-top: 20px;
+    text-align: left;
+  }
+
+  .ride-actions {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 20px;
+  }
+
+  .driver-container.online .ride-actions {
+    display: grid;
+  }
+
+  .btn-action {
+    background-color: var(--primary-color);
+    color: var(--light-gray);
+    border: 1px solid var(--dark-gray);
+  }
+
+  .btn-action:hover {
+    background-color: var(--dark-gray);
+  }
+
+  .request-card {
+    background-color: var(--primary-color);
+    padding: 1rem;
+    border-radius: 5px;
+    border: 1px solid var(--dark-gray);
+  }
+
+  .driver-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-top: 20px;
+  }
+
+  .stat-card {
+    background-color: var(--primary-color);
+    padding: 1rem;
+    border-radius: 5px;
+  }
+
+  .stat-card h4 {
+    color: var(--accent-color);
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-card p {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+
+  #chat-wrapper {
+      margin-top: 20px;
+  }
+</style>
+
+<script>
+  const statusBtn = document.getElementById('status-btn');
+  const driverContainer = document.getElementById('driver-container');
+  const requestsContainer = document.getElementById('requests');
+  let isOnline = false;
+
+  statusBtn.addEventListener('click', () => {
+    isOnline = !isOnline;
+    statusBtn.textContent = isOnline ? 'Go Offline' : 'Go Online';
+    statusBtn.classList.toggle('online', isOnline);
+    driverContainer.classList.toggle('online', isOnline);
+
+    if (isOnline) {
+      requestsContainer.innerHTML = `
+        <div class="request-card">
+          <p><strong>From:</strong> New York, NY</p>
+          <p><strong>To:</strong> Los Angeles, CA</p>
+          <button class="btn">Accept Ride</button>
+        </div>
+      `;
+    } else {
+      requestsContainer.innerHTML = '';
+    }
+  });
+
+  const chatToggleBtn = document.getElementById('chat-toggle-btn');
+  const chatWrapper = document.getElementById('chat-wrapper');
+
+  chatToggleBtn.addEventListener('click', () => {
+    const isChatVisible = chatWrapper.style.display === 'block';
+    chatWrapper.style.display = isChatVisible ? 'none' : 'block';
+  });
+
+  const completeRideBtn = document.getElementById('complete-ride-btn');
+  completeRideBtn.addEventListener('click', async () => {
+    try {
+      const response = await fetch('/api/create-payment-intent', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: 2500, // Placeholder amount in cents (e.g., £25.00)
+          currency: 'gbp',
+          customer: 'cus_..._YOUR_CUSTOMER_ID', // Placeholder Stripe Customer ID
+          paymentMethod: 'pm_..._YOUR_PAYMENT_METHOD_ID' // Placeholder Stripe Payment Method ID
+        }),
+      });
+
+      if (response.ok) {
+        const { success, paymentIntentId } = await response.json();
+        if (success) {
+          alert(`Ride completed and payment successful! Payment Intent ID: ${paymentIntentId}`);
+        } 
+      } else {
+        const { error } = await response.json();
+        alert(`Payment failed: ${error.message}`);
+      }
+    } catch (e) {
+      alert(`An error occurred: ${e.message}`);
+    }
+  });
+</script>
+
+<script src="../scripts/ai.js"></script>

@@ -1,0 +1,84 @@
+---
+import Layout from '../../layouts/Layout.astro';
+--- 
+
+<Layout>
+  <div class="admin-page">
+    <h2>Financial Management</h2>
+    <p>Manage company bank accounts and view commission earnings.</p>
+
+    <div class="payout-details">
+        <h3>Company Bank Account</h3>
+        <div class="payment-card">
+            <h4>Connect Your Bank Account</h4>
+            <p>We use Stripe to securely handle commission payouts. Click the button below to connect the company bank account.</p>
+            <button id="connect-stripe-btn" class="btn">Connect with Stripe</button>
+        </div>
+        <div class="payment-card">
+            <h4>Linked Bank Account</h4>
+            <div id="stripe-account-status">
+                <!-- Stripe account status will be displayed here -->
+                <p>No account linked. Please connect an account to receive commission payouts.</p>
+            </div>
+        </div>
+    </div>
+
+  </div>
+</Layout>
+
+<style>
+  .admin-page {
+    padding: 2rem;
+  }
+  .payout-details {
+      margin-top: 2rem;
+  }
+  .payment-card {
+    background-color: var(--secondary-color);
+    padding: 2rem;
+    border-radius: 10px;
+    border: 1px solid var(--dark-gray);
+    margin-bottom: 1rem;
+  }
+  .payment-card h3, .payment-card h4 {
+    color: var(--accent-color);
+    margin-bottom: 1rem;
+  }
+  .payment-card p {
+    color: var(--light-gray);
+    margin-bottom: 2rem;
+  }
+</style>
+
+<script>
+    const connectBtn = document.getElementById('connect-stripe-btn');
+    connectBtn.addEventListener('click', async () => {
+        // IMPORTANT: In a real application, you would first create a Stripe account for the company
+        // on your backend and get the account ID. For this example, we'll use a placeholder.
+        // You would typically associate this account ID with the company in your database.
+        const accountId = 'acct_PLACEHOLDER'; // Replace with the actual account ID from your backend.
+
+        try {
+            const response = await fetch('/api/create-stripe-account-link', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    account_id: accountId,
+                    origin: window.location.origin
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to create Stripe account link.');
+            }
+
+            const { url } = await response.json();
+            window.location.href = url;
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Could not connect to Stripe. Please try again later.');
+        }
+    });
+</script>

@@ -1,11 +1,320 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
----
+--- 
 
 <Layout>
-	<Welcome />
+  <div id="welcome-message" class="welcome-message"></div>
+  <div id="map"></div>
+  <div class="ride-request">
+    <h2>Where to?</h2>
+    <form id="ride-form">
+      <input type="text" id="pickup" class="form-control" placeholder="Enter pick up location">
+      <input type="text" id="stopover" class="form-control" placeholder="Add a stop (optional)">
+      <input type="text" id="destination" class="form-control" placeholder="Enter drop off location">
+      <select id="vehicle-type" class="form-control">
+        <option value="" disabled selected>Select Vehicle Type</option>
+        <option value="Standard">Standard (4 passengers)</option>
+        <option value="Regular">Regular (6 passengers)</option>
+        <option value="Large">Large (8 passengers)</option>
+        <option value="Wheelchair4">Wheelchair (4 passengers) &#x267f;</option>
+        <option value="Wheelchair6">Wheelchair (6 passengers) &#x267f;</option>
+      </select>
+      <button type="submit" class="btn">Request a ride</button>
+    </form>
+    <div id="ride-details"></div>
+  </div>
 </Layout>
+
+<style>
+  #map {
+    height: 300px;
+    background-color: var(--secondary-color);
+    margin-bottom: 20px;
+  }
+
+  .ride-request h2 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  #ride-details {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: var(--secondary-color);
+    border-radius: 5px;
+  }
+
+  .searching {
+    color: var(--accent-color);
+    font-weight: bold;
+    margin-top: 10px;
+  }
+  
+  .btn-cancel {
+      background-color: #c0392b;
+      margin-top: 10px;
+  }
+
+  .btn-cancel:hover {
+      background-color: #a93226;
+  }
+
+  #vehicle-type, #booking-options {
+    margin-bottom: 20px;
+  }
+
+  .driver-profile {
+    display: flex;
+    align-items: center;
+    margin-top: 20px;
+  }
+
+  .driver-profile img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin-right: 15px;
+  }
+
+  #booking-options button {
+    margin-right: 10px;
+  }
+
+  #date-time-picker {
+    margin-top: 15px;
+  }
+  .welcome-message {
+    text-align: center;
+    font-size: 1.5rem;
+    color: var(--text-color);
+    margin-bottom: 20px;
+  }
+</style>
+
+<script>
+  document.addEventListener('google-maps-ready', () => {
+    let map, marker;
+    const defaultCenter = { lat: 51.5074, lng: -0.1278 }; // London
+
+    map = new google.maps.Map(document.getElementById('map'), {
+      center: defaultCenter,
+      zoom: 12,
+      disableDefaultUI: true
+    });
+
+    marker = new google.maps.Marker({
+        position: defaultCenter,
+        map: map,
+    });
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(position => {
+        const userLocation = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude
+        };
+        map.setCenter(userLocation);
+        marker.setPosition(userLocation);
+      }, () => {
+        console.log("Geolocation failed or was denied. Using default location.");
+      });
+    }
+
+    const options = {
+      fields: ["formatted_address", "geometry", "name"],
+      strictBounds: false,
+    };
+
+    const pickupInput = document.getElementById('pickup');
+    const stopoverInput = document.getElementById('stopover');
+    const destinationInput = document.getElementById('destination');
+
+    const autocompletePickup = new google.maps.places.Autocomplete(pickupInput, options);
+    const autocompleteStopover = new google.maps.places.Autocomplete(stopoverInput, options);
+    const autocompleteDestination = new google.maps.places.Autocomplete(destinationInput, options);
+
+    autocompletePickup.bindTo("bounds", map);
+    autocompleteStopover.bindTo("bounds", map);
+    autocompleteDestination.bindTo("bounds", map);
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (user && user.name) {
+      const welcomeMessage = document.getElementById('welcome-message');
+      welcomeMessage.textContent = `Welcome, ${user.name}!`;
+    }
+  });
+
+  const rideForm = document.getElementById('ride-form');
+  const rideDetails = document.getElementById('ride-details');
+  const rideFormInputs = rideForm.querySelectorAll('input');
+  const requestButton = rideForm.querySelector('button');
+  const vehicleTypeSelect = document.getElementById('vehicle-type');
+
+  rideForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pickup = document.getElementById('pickup').value;
+    const stopover = document.getElementById('stopover').value;
+    const destination = document.getElementById('destination').value;
+    const selectedVehicleType = vehicleTypeSelect.value;
+
+    if (pickup && destination && selectedVehicleType) {
+      let details = `
+        <p><strong>Pickup:</strong> ${pickup}</p>
+        ${stopover ? `<p><strong>Stopover:</strong> ${stopover}</p>` : ''}
+        <p><strong>Destination:</strong> ${destination}</p>
+        <p><strong>Vehicle Type:</strong> ${selectedVehicleType}</p>
+        <p class="searching">Searching for a driver near you...</p>
+        <button id="cancel-ride" class="btn btn-cancel">Cancel Ride</button>
+      `;
+      rideDetails.innerHTML = details;
+      
+      // Disable form inputs
+      rideFormInputs.forEach(input => input.disabled = true);
+      vehicleTypeSelect.disabled = true;
+      requestButton.disabled = true;
+
+      setTimeout(() => {
+        const driver = {
+          name: 'John Doe',
+          rating: 4.9,
+          car: 'Toyota Prius',
+          profilePic: 'https://i.pravatar.cc/150?u=a042581f4e29026704d'
+        };
+        const fare = (Math.random() * (50 - 15) + 15).toFixed(2);
+
+        const driverDetails = `
+          <div class="driver-profile">
+            <img src="${driver.profilePic}" alt="Driver profile picture">
+            <div>
+              <p><strong>${driver.name}</strong></p>
+              <p>Rating: ${driver.rating} ★</p>
+              <p>${driver.car}</p>
+            </div>
+          </div>
+          <p><strong>Fare:</strong> £${fare}</p>
+          <div id="booking-options">
+            <button id="book-now" class="btn">Book Now</button>
+            <button id="book-later" class="btn">Book Later</button>
+          </div>
+          <div id="date-time-picker" style="display: none;">
+            <input type="datetime-local" id="booking-time" class="form-control">
+            <button id="confirm-booking" class="btn" disabled>Confirm Booking</button>
+          </div>
+        `;
+
+        const searchingElement = rideDetails.querySelector('.searching');
+        searchingElement.innerHTML = driverDetails;
+
+        const bookNowButton = document.getElementById('book-now');
+        const bookLaterButton = document.getElementById('book-later');
+        const dateTimePicker = document.getElementById('date-time-picker');
+        const bookingTimeInput = document.getElementById('booking-time');
+        const confirmBookingButton = document.getElementById('confirm-booking');
+
+        function showPaymentOptions(fare, driverName, isScheduled, bookingDetails) {
+          const paymentHTML = `
+            <h3>Complete your booking</h3>
+            <p><strong>Total Fare:</strong> £${fare}</p>
+            <select id="payment-method-booking" class="form-control" style="margin-bottom: 20px;">
+                <option value="" disabled selected>Select Payment Method</option>
+                <option value="ApplePay">Apple Pay</option>
+                <option value="GooglePay">Google Pay</option>
+                <option value="Card">Credit/Debit Card</option>
+                <option value="PayPal">PayPal</option>
+            </select>
+            <button id="pay-and-book" class="btn">Pay & Book</button>
+          `;
+          rideDetails.innerHTML = paymentHTML;
+
+          const payAndBookButton = document.getElementById('pay-and-book');
+          const paymentMethodBookingSelect = document.getElementById('payment-method-booking');
+
+          payAndBookButton.addEventListener('click', () => {
+              const selectedPaymentMethod = paymentMethodBookingSelect.value;
+              if (selectedPaymentMethod) {
+                  let confirmationMessage = '';
+                  if (isScheduled) {
+                      confirmationMessage = `<p><strong>Your ride with ${driverName} is scheduled for Date: ${bookingDetails.date} and Time: ${bookingDetails.time}.</strong></p>`;
+                  } else {
+                      confirmationMessage = `<p><strong>Your ride with ${driverName} is confirmed!</strong></p>`;
+                  }
+                  confirmationMessage += `<p>Paid £${fare} with ${selectedPaymentMethod}.</p>`;
+                  rideDetails.innerHTML = confirmationMessage;
+              } else {
+                  const existingError = rideDetails.querySelector('.error-message');
+                  if (!existingError) {
+                      const errorP = document.createElement('p');
+                      errorP.textContent = 'Please select a payment method.';
+                      errorP.style.color = 'var(--accent-color)';
+                      errorP.classList.add('error-message');
+                      payAndBookButton.insertAdjacentElement('afterend', errorP);
+                  }
+              }
+          });
+        }
+
+        const now = new Date();
+        const maxDate = new Date();
+        maxDate.setDate(now.getDate() + 20);
+
+        const toISOStringWithTimezone = (date) => {
+            const pad = (num) => num.toString().padStart(2, '0');
+            const year = date.getFullYear();
+            const month = pad(date.getMonth() + 1);
+            const day = pad(date.getDate());
+            const hours = pad(date.getHours());
+            const minutes = pad(date.getMinutes());
+            return `${year}-${month}-${day}T${hours}:${minutes}`;
+        };
+
+        bookingTimeInput.min = toISOStringWithTimezone(now);
+        bookingTimeInput.max = toISOStringWithTimezone(maxDate);
+
+        bookNowButton.addEventListener('click', () => {
+          showPaymentOptions(fare, driver.name, false);
+        });
+
+        bookLaterButton.addEventListener('click', () => {
+          dateTimePicker.style.display = 'block';
+        });
+
+        bookingTimeInput.addEventListener('input', () => {
+          const bookingTime = new Date(bookingTimeInput.value);
+          if (bookingTime && bookingTime >= now && bookingTime <= maxDate) {
+            confirmBookingButton.disabled = false;
+          } else {
+            confirmBookingButton.disabled = true;
+          }
+        });
+
+        confirmBookingButton.addEventListener('click', () => {
+          const bookingTime = new Date(bookingTimeInput.value);
+          const date = bookingTime.toLocaleDateString();
+          const time = bookingTime.toLocaleTimeString();
+          showPaymentOptions(fare, driver.name, true, { date, time });
+        });
+
+      }, 3000);
+
+      const cancelButton = document.getElementById('cancel-ride');
+      cancelButton.addEventListener('click', () => {
+        rideDetails.innerHTML = '';
+        rideForm.reset();
+        rideFormInputs.forEach(input => input.disabled = false);
+        vehicleTypeSelect.disabled = false;
+        requestButton.disabled = false;
+      });
+
+    } else {
+      let errorMessage = '';
+      if(!pickup || !destination) {
+        errorMessage = 'Please enter a pickup and destination location.';
+      } else if (!selectedVehicleType) {
+        errorMessage = 'Please select a vehicle type.';
+      }
+      rideDetails.innerHTML = `<p style="color: var(--accent-color);">${errorMessage}</p>`;
+    }
+  });
+</script>

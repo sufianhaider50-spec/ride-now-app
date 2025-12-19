@@ -1,0 +1,358 @@
+---
+import Layout from '../layouts/Layout.astro';
+--- 
+
+<Layout>
+  <div class="profile-container">
+    <div class="profile-header">
+      <img src="https://i.pravatar.cc/150?u=a042581f4e29026704e" alt="Driver Profile" class="profile-img">
+      <h2>Welcome, Driver!</h2>
+    </div>
+    <div class="profile-details">
+      <h3>Your Information</h3>
+      <p><strong>Name:</strong> Jane Smith</p>
+      <p><strong>Email:</strong> jane.smith@example.com</p>
+      <p><strong>Phone:</strong> 555-5678</p>
+    </div>
+
+    <div class="payout-details">
+        <h3>Bank Account Details</h3>
+        <div class="payment-card">
+            <h4>Connect Your Bank Account</h4>
+            <p>We use Stripe to securely handle payouts. Click the button below to connect your account.</p>
+            <button id="connect-stripe-btn" class="btn">Connect with Stripe</button>
+        </div>
+        <div class="payment-card">
+            <h4>Your Linked Bank Account</h4>
+            <div id="stripe-account-status"></div>
+        </div>
+    </div>
+
+    <div class="driver-documents">
+      <h3>Supporting Documentation</h3>
+      <form id="driver-documents-form">
+        <div class="form-group">
+          <label for="driver-photo">Driver Photo</label>
+          <input type="file" id="driver-photo" name="driver-photo" accept="image/*" />
+        </div>
+
+        <div class="form-group">
+          <label for="drivers-license">Driver's License</label>
+          <input type="file" id="drivers-license" name="drivers-license" />
+        </div>
+        <div class="form-group">
+          <label for="drivers-license-valid-from">Valid From</label>
+          <input type="date" id="drivers-license-valid-from" name="drivers-license-valid-from" />
+        </div>
+        <div class="form-group">
+          <label for="drivers-license-expire-date">Expire Date</label>
+          <input type="date" id="drivers-license-expire-date" name="drivers-license-expire-date" />
+        </div>
+
+        <div class="form-group">
+          <label for="driver-badge">Driver Paper Badge</label>
+          <input type="file" id="driver-badge" name="driver-badge" />
+        </div>
+        <div class="form-group">
+          <label for="driver-badge-valid-from">Valid From</label>
+          <input type="date" id="driver-badge-valid-from" name="driver-badge-valid-from" />
+        </div>
+        <div class="form-group">
+          <label for="driver-badge-expire-date">Expire Date</label>
+          <input type="date" id="driver-badge-expire-date" name="driver-badge-expire-date" />
+        </div>
+
+        <div class="form-group">
+          <label for="local-license">Local Licence Authorised</label>
+          <input type="text" id="local-license" name="local-license" />
+        </div>
+
+        <div class="form-group">
+          <label for="dbs-check">DBS Background Check</label>
+          <input type="file" id="dbs-check" name="dbs-check" />
+        </div>
+        <div class="form-group">
+          <label for="dbs-check-valid-from">Valid From</label>
+          <input type="date" id="dbs-check-valid-from" name="dbs-check-valid-from" />
+        </div>
+        <div class="form-group">
+          <label for="dbs-check-expire-date">Expire Date</label>
+          <input type="date" id="dbs-check-expire-date" name="dbs-check-expire-date" />
+        </div>
+        
+        <button type="submit" class="btn">Save Documents</button>
+      </form>
+    </div>
+
+    <div class="company-policy">
+      <h3>Company Policy</h3>
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="guide-dog" name="guide-dog" />
+        <label for="guide-dog">Driver Must Carry Guide Dog</label>
+      </div>
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="no-personal-details" name="no-personal-details" />
+        <label for="no-personal-details">Driver not allowed Share his Personel and Soical Media Details with any Passenger</label>
+      </div>
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="no-passenger-details" name="no-passenger-details" />
+        <label for="no-passenger-details">not allowed to Share passengers details with anyone</label>
+      </div>
+    </div>
+
+    <div class="documents-status">
+      <h3>Document Status</h3>
+      <ul>
+        <li>
+          <span>Driver's License</span>
+          <span class="status-valid">Valid</span>
+        </li>
+        <li>
+          <span>Driver Paper Badge</span>
+          <span class="status-valid">Valid</span>
+        </li>
+        <li>
+          <span>DBS Background Check</span>
+          <span class="status-valid">Valid</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="driver-actions">
+      <div class="action-card">
+        <h3>Earnings</h3>
+        <p>View your trip earnings and payment history.</p>
+        <a href="/earnings" class="btn">View Earnings</a>
+      </div>
+      <div class="action-card">
+        <h3>Vehicle Information</h3>
+        <p>Manage your vehicle details and documents.</p>
+        <a href="/vehicle" class="btn">Manage Vehicle</a>
+      </div>
+      <div class="action-card">
+        <h3>Performance</h3>
+        <p>Track your driver ratings and performance metrics.</p>
+        <a href="/performance" class="btn">View Performance</a>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const connectButton = document.getElementById('connect-stripe-btn');
+  const statusDiv = document.getElementById('stripe-account-status');
+
+  connectButton.addEventListener('click', async () => {
+    try {
+      const response = await fetch('/api/create-stripe-connected-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: 'jane.smith@example.com' }), // Placeholder email
+      });
+
+      if (response.ok) {
+        const { url } = await response.json();
+        window.location.href = url;
+      } else {
+        const { error } = await response.json();
+        statusDiv.innerHTML = `<p class="status-error">Error: ${error.message}</p>`;
+      }
+    } catch (e) {
+        statusDiv.innerHTML = `<p class="status-error">Error: ${e.message}</p>`;
+    }
+  });
+
+  // Check for redirects from Stripe
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('stripe_return')) {
+    statusDiv.innerHTML = `<p class="status-success">Your Stripe account has been successfully connected!</p>`;
+  }
+  if (urlParams.get('stripe_reauth')) {
+    statusDiv.innerHTML = `<p class="status-warning">Please re-authenticate with Stripe to continue.</p>`;
+  } 
+
+  const form = document.getElementById('driver-documents-form');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+      data[key] = value;
+    }
+
+    console.log('Form data:', data);
+    alert('Documents saved successfully!');
+  });
+</script>
+
+<style>
+  .profile-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+  }
+
+  .profile-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .profile-img {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 3px solid var(--accent-color);
+  }
+
+  h2 {
+    color: var(--text-color);
+    margin-top: 10px;
+  }
+
+  .profile-details, .driver-documents, .company-policy, .payout-details {
+    margin-bottom: 20px;
+  }
+
+  h3 {
+    color: var(--accent-color);
+    border-bottom: 2px solid var(--accent-color);
+    padding-bottom: 5px;
+  }
+
+  p {
+    color: var(--text-color);
+  }
+
+  .driver-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .action-card {
+    background-color: var(--primary-color);
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .action-card h3 {
+    color: var(--accent-color);
+    margin-bottom: 10px;
+  }
+
+  .action-card p {
+    color: var(--text-color);
+    margin-bottom: 20px;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: var(--accent-color);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    background-color: #e94560;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+  .checkbox-group {
+    flex-direction: row;
+    align-items: center;
+  }
+  .checkbox-group input {
+    margin-right: 10px;
+  }
+  label {
+    margin-bottom: 0.5rem;
+    color: var(--light-gray);
+  }
+  input[type="text"], input[type="date"], input[type="file"], .form-input {
+    padding: 0.8rem;
+    border-radius: 5px;
+    border: 1px solid var(--dark-gray);
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    font-size: 1rem;
+  }
+  .documents-status ul {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 2rem;
+  }
+  .documents-status li {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem;
+    border-bottom: 1px solid var(--dark-gray);
+  }
+  .status-valid { color: #2ecc71; }
+  .status-warning { color: #f39c12; }
+  .status-error { color: #ff4d4d; }
+  .status-success { color: #2ecc71; }
+
+.payment-card {
+    background-color: var(--primary-color);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+  }
+
+  .payment-card h4 {
+    color: var(--accent-color);
+    margin-bottom: 15px;
+  }
+
+  .payment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .linked-account {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: var(--secondary-color);
+    border-radius: 5px;
+    margin-bottom: 10px;
+  }
+
+  .delete-btn {
+    background-color: #ff4d4d;
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  .delete-btn:hover {
+    background-color: #e60000;
+  }
+</style>

@@ -1,0 +1,145 @@
+---
+---
+<div id="chat-container" class="chat-container">
+  <div id="chat-header" class="chat-header">
+    <h4>Live Chat with Admin</h4>
+  </div>
+  <div id="chat-messages" class="chat-messages"></div>
+  <div id="chat-footer" class="chat-footer">
+    <input type="text" id="chat-input" placeholder="Type your message...">
+    <button id="send-button" class="btn">Send</button>
+  </div>
+</div>
+
+<style>
+  .chat-container {
+    width: 100%;
+    max-width: 600px;
+    margin: 20px auto;
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+    border: 1px solid var(--dark-gray);
+    display: flex;
+    flex-direction: column;
+    height: 450px; /* Added height */
+  }
+
+  .chat-header {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+    padding: 15px;
+    text-align: center;
+    border-bottom: 1px solid var(--dark-gray);
+  }
+
+  .chat-messages {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1; /* Make messages area flexible */
+  }
+
+  .chat-footer {
+    display: flex;
+    padding: 15px;
+    background-color: var(--primary-color);
+    border-top: 1px solid var(--dark-gray);
+  }
+
+  #chat-input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid var(--dark-gray);
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+  }
+
+  #send-button {
+    margin-left: 10px;
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .message {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .message.user {
+    align-items: flex-end;
+  }
+
+  .message.admin {
+    align-items: flex-start;
+  }
+
+  .message-bubble {
+    display: inline-block;
+    padding: 10px 15px;
+    border-radius: 20px;
+    max-width: 80%;
+  }
+
+  .message.user .message-bubble {
+    background-color: var(--accent-color);
+    color: var(--primary-color);
+  }
+
+  .message.admin .message-bubble {
+    background-color: var(--dark-gray);
+    color: var(--text-color);
+  }
+</style>
+
+<script>
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    const sendButton = document.getElementById('send-button');
+
+    const messages = JSON.parse(localStorage.getItem('chatMessages')) || [];
+
+    const renderMessages = () => {
+      chatMessages.innerHTML = '';
+      for (const message of messages) {
+        const messageElement = document.createElement('div');
+        messageElement.classList.add('message', message.sender);
+        const bubble = document.createElement('div');
+        bubble.classList.add('message-bubble');
+        bubble.innerText = message.text;
+        messageElement.appendChild(bubble);
+        chatMessages.appendChild(messageElement);
+      }
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    };
+
+    renderMessages();
+
+    const sendMessage = () => {
+      const text = chatInput.value.trim();
+      if (text) {
+        messages.push({ text, sender: 'user' });
+        localStorage.setItem('chatMessages', JSON.stringify(messages));
+        renderMessages();
+        chatInput.value = '';
+
+        // Simulate admin response
+        setTimeout(() => {
+          messages.push({ text: 'Thanks for your message. An admin will be with you shortly.', sender: 'admin' });
+          localStorage.setItem('chatMessages', JSON.stringify(messages));
+          renderMessages();
+        }, 1500);
+      }
+    };
+
+    sendButton.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+    });
+</script>

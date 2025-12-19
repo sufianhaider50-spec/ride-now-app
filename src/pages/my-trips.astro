@@ -1,0 +1,218 @@
+---
+import Layout from '../layouts/Layout.astro';
+--- 
+
+<Layout>
+  <div class="my-trips-container">
+    <h2>My Trips</h2>
+    <div class="tabs">
+      <button class="tab-link active" data-tab="prebooking">Prebooking</button>
+      <button class="tab-link" data-tab="active">Active</button>
+      <button class="tab-link" data-tab="ride-history">Ride History</button>
+    </div>
+
+    <div id="prebooking" class="tab-content" style="display: block;">
+      <h3>Prebooking</h3>
+        <div class="trip-card" data-driver-assigned="true" data-fare="25.00">
+            <p><strong>From:</strong> 123 Main St</p>
+            <p><strong>To:</strong> 456 Oak Ave</p>
+            <p><strong>Date:</strong> 2024-08-05</p>
+            <p><strong>Time:</strong> 10:00 AM</p>
+            <button class="btn btn-cancel">Cancel</button>
+        </div>
+        <div class="trip-card" data-driver-assigned="false" data-fare="30.00">
+            <p><strong>From:</strong> 789 Pine Ln</p>
+            <p><strong>To:</strong> 101 Maple Dr</p>
+            <p><strong>Date:</strong> 2024-08-06</p>
+            <p><strong>Time:</strong> 2:00 PM</p>
+            <button class="btn btn-cancel">Cancel</button>
+        </div>
+    </div>
+
+    <div id="active" class="tab-content" style="display: none;">
+      <h3>Active Ride</h3>
+      <div class="trip-card">
+        <p><strong>Driver:</strong> Jane Smith</p>
+        <p><strong>Vehicle:</strong> Toyota Camry</p>
+        <p><strong>Status:</strong> On the way</p>
+        <div class="progress-bar">
+            <div class="progress" style="width: 45%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ride-history" class="tab-content" style="display: none;">
+      <h3>Ride History</h3>
+      <div class="trip-card">
+        <p><strong>Date:</strong> 2024-07-28</p>
+        <p><strong>From:</strong> 123 Main St</p>
+        <p><strong>To:</strong> 456 Oak Ave</p>
+        <p><strong>Fare:</strong> $15.75</p>
+      </div>
+       <div class="trip-card">
+        <p><strong>Date:</strong> 2024-07-27</p>
+        <p><strong>From:</strong> 789 Pine Ln</p>
+        <p><strong>To:</strong> 101 Maple Dr</p>
+        <p><strong>Fare:</strong> $12.50</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmation-modal" class="modal">
+    <div class="modal-content">
+      <p id="confirmation-message"></p>
+      <button id="confirm-cancellation-btn" class="btn">Confirm</button>
+      <button id="cancel-cancellation-btn" class="btn btn-secondary">Cancel</button>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .my-trips-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+  }
+
+  h2, h3 {
+    color: var(--accent-color);
+  }
+
+  .tabs {
+    overflow: hidden;
+    border-bottom: 1px solid var(--dark-gray);
+    margin-bottom: 20px;
+  }
+
+  .tab-link {
+    background-color: inherit;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    padding: 14px 16px;
+    transition: 0.3s;
+    font-size: 17px;
+    color: var(--text-color);
+  }
+
+  .tab-link:hover {
+    background-color: var(--dark-gray);
+  }
+
+  .tab-link.active {
+    border-bottom: 2px solid var(--accent-color);
+  }
+
+  .tab-content {
+    padding: 20px 0;
+  }
+  
+  .trip-card {
+    background-color: var(--primary-color);
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+  }
+
+  .btn-cancel {
+      background-color: #e74c3c;
+      color: var(--text-color);
+  }
+
+  .progress-bar {
+      background-color: var(--dark-gray);
+      border-radius: 5px;
+      overflow: hidden;
+      height: 20px;
+  }
+
+  .progress {
+      background-color: var(--accent-color);
+      height: 100%;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.4);
+  }
+
+  .modal-content {
+    background-color: var(--secondary-color);
+    margin: 15% auto;
+    padding: 20px;
+    border: 1px solid var(--dark-gray);
+    width: 80%;
+    max-width: 500px;
+    text-align: center;
+    border-radius: 10px;
+  }
+
+  .modal-content p {
+    color: var(--text-color);
+    margin-bottom: 20px;
+  }
+
+</style>
+
+<script>
+  const tabLinks = document.querySelectorAll('.tab-link');
+  const tabContents = document.querySelectorAll('.tab-content');
+
+  tabLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      // Deactivate all tabs
+      tabLinks.forEach(l => l.classList.remove('active'));
+      tabContents.forEach(c => c.style.display = 'none');
+
+      // Activate the clicked tab
+      link.classList.add('active');
+      const tabName = link.getAttribute('data-tab');
+      document.getElementById(tabName).style.display = 'block';
+    });
+  });
+
+  const cancelBtns = document.querySelectorAll('.btn-cancel');
+  const confirmationModal = document.getElementById('confirmation-modal');
+  const confirmationMessage = document.getElementById('confirmation-message');
+  const confirmCancellationBtn = document.getElementById('confirm-cancellation-btn');
+  const cancelCancellationBtn = document.getElementById('cancel-cancellation-btn');
+  let tripToCancel = null;
+
+  cancelBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      tripToCancel = e.target.closest('.trip-card');
+      const driverAssigned = tripToCancel.dataset.driverAssigned === 'true';
+
+      if (driverAssigned) {
+        const fare = parseFloat(tripToCancel.dataset.fare);
+        const cancellationFee = (fare * 0.10).toFixed(2);
+        confirmationMessage.textContent = `A 10% cancellation fee of $${cancellationFee} will be applied as a driver has already been assigned. Are you sure you want to cancel?`;
+      } else {
+        confirmationMessage.textContent = 'Cancellation is free. Are you sure you want to cancel?';
+      }
+      
+      confirmationModal.style.display = 'block';
+    });
+  });
+
+  confirmCancellationBtn.addEventListener('click', () => {
+    if (tripToCancel) {
+      tripToCancel.remove();
+    }
+    confirmationModal.style.display = 'none';
+  });
+
+  cancelCancellationBtn.addEventListener('click', () => {
+    confirmationModal.style.display = 'none';
+  });
+
+</script>
